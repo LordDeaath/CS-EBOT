@@ -2767,54 +2767,35 @@ void Waypoint::AddZMCamps(void)
 {
 	if (!m_zmHmPoints.IsEmpty() || !ebot_auto_human_camp_points.GetBool())
 		return;
-	
-	bool isSafe;
-	int16_t i, j, k, w, connectedWaypoint, secondConnectedWaypoint;
+
+	int16_t i, j, connectedWaypoint;
+
 	for (i = 0; i < g_numWaypoints; i++)
 	{
+		// Only manually designated crouch camp anchors
+		if (!(m_paths[i].flags & WAYPOINT_CAMP))
+			continue;
+
 		if (!(m_paths[i].flags & WAYPOINT_CROUCH))
 			continue;
 
-		isSafe = true;
+		// Add the anchor itself
+		m_zmHmPoints.Push(i);
+		m_paths[i].flags |= WAYPOINT_ZMHMCAMP;
+
+		// Add only directly connected crouch waypoints
 		for (j = 0; j < Const_MaxPathIndex; j++)
 		{
 			connectedWaypoint = m_paths[i].index[j];
+
 			if (!IsValidWaypoint(connectedWaypoint))
 				continue;
 
 			if (!(m_paths[connectedWaypoint].flags & WAYPOINT_CROUCH))
-			{
-				isSafe = false;
-				break;
-			}
+				continue;
 
-			for (k = 0; k < Const_MaxPathIndex; k++)
-			{
-				secondConnectedWaypoint = m_paths[connectedWaypoint].index[k];
-				if (!IsValidWaypoint(secondConnectedWaypoint))
-					continue;
-
-				if (!(m_paths[secondConnectedWaypoint].flags & WAYPOINT_CROUCH))
-				{
-					isSafe = false;
-					break;
-				}
-			}
-
-			if (!isSafe)
-				break;
-		}
-
-		if (isSafe)
-		{
-			for (w = 0; w < m_zmHmPoints.Size(); w++)
-			{
-				if (m_zmHmPoints.Get(w) == i)
-					break;
-			}
-			
-			m_zmHmPoints.Push(i);
-			m_paths[i].flags |= WAYPOINT_ZMHMCAMP;
+			m_zmHmPoints.Push(connectedWaypoint);
+			m_paths[connectedWaypoint].flags |= WAYPOINT_ZMHMCAMP;
 		}
 	}
 }
