@@ -37,7 +37,7 @@ jobs:
           cd project
           mkdir -p build
           cd build
-          cmake .. -DCMAKE_BUILD_TYPE=Release
+          cmake .. -DCMAKE_BUILD_TYPE=Release -DCMAKE_CXX_COMPILER=clang++ -DCMAKE_C_COMPILER=clang
           make -j$(nproc)
 
       - name: Upload artifacts
